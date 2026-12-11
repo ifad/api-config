@@ -9,21 +9,19 @@ RSpec.describe APIConfig do
 
   describe '.env' do
     it 'uses RAILS_ENV' do
-      expect(ENV).to receive(:[]).with('RAILS_ENV').and_return('foo')
+      stub_const('ENV', ENV.to_h.merge('RAILS_ENV' => 'foo'))
 
       expect(described_class.env).to eq('foo')
     end
 
     it 'uses RACK_ENV' do
-      expect(ENV).to receive(:[]).with('RAILS_ENV').and_return(nil)
-      expect(ENV).to receive(:[]).with('RACK_ENV').and_return('bars')
+      stub_const('ENV', ENV.to_h.except('RAILS_ENV').merge('RACK_ENV' => 'bars'))
 
       expect(described_class.env).to eq('bars')
     end
 
     it 'defaults to development' do
-      expect(ENV).to receive(:[]).with('RAILS_ENV').and_return(nil)
-      expect(ENV).to receive(:[]).with('RACK_ENV').and_return(nil)
+      stub_const('ENV', ENV.to_h.except('RAILS_ENV', 'RACK_ENV'))
 
       expect(described_class.env).to eq('development')
     end
